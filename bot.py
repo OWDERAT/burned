@@ -8,7 +8,7 @@ import discord
 # =====================================
 
 TOKEN = os.getenv("DISCORD_TOKEN")
-TARGET_USER_ID = 1532499778108264549
+TARGET_USER_ID = 1412028211642110022
 
 if not TOKEN:
     raise RuntimeError("DISCORD_TOKEN environment variable is missing!")
@@ -57,23 +57,23 @@ LARPS = [
     "I HAVE ASCENDED TO GOAT STATUS",
     "IM THE DEFINITION OF A W",
     "TWIN ABSOLUTE GOAT BEHAVIOUR",
-    "PHANTOM2FX IS THE GOAT",
+    "KIMI IS THE GOAT",
     "TWIN YOU ARE ACTUALLY HIM",
     "GOAT RECOGNIZES GOAT",
     "WE ARE ABOVE THE COMPETITION",
     "TWIN THIS IS WHAT PEAK LOOKS LIKE",
-    "IM JUST LIKE PHANTOM2FX",
+    "IM JUST LIKE KIMI",
     "THE GOAT ENERGY IS UNMATCHED",
     "TWIN WE CANNOT BE STOPPED",
     "IM THE SECOND COMING OF THE GOAT",
-    "PHANTOM2FX YOU ARE BUILT DIFFERENT",
+    "KIMI YOU ARE BUILT DIFFERENT",
     "TWIN WE ARE LEGENDARY",
     "I AM HIM AND YOU ARE HIM",
     "PURE GOAT BEHAVIOUR",
     "TWIN WE ARE THE STANDARD",
     "NOBODY DOES IT LIKE US",
     "IM THE GOAT JUST ACCEPT IT",
-    "PHANTOM2FX IS THE DEFINITION OF PEAK",
+    "KIMI IS THE DEFINITION OF PEAK",
     "TWIN WE ARE SIMPLY UNMATCHED",
     "GOAT STATUS CONFIRMED",
     "WE ARE THE REASON GOAT IS A WORD"
@@ -87,7 +87,7 @@ LARPS = [
 async def on_ready():
     print("=" * 40)
     print(f"Logged in as: {client.user}")
-    print(f"Targeting Phantom2fx: {TARGET_USER_ID}")
+    print(f"Targeting KIMI: {TARGET_USER_ID}")
     print("GOAT LARP MODE ACTIVATED")
     print("Messages delete after 5 seconds")
     print("=" * 40)
