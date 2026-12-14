@@ -1,125 +1,136 @@
 
 import os
-import random
 import discord
+from discord.ext import commands
+from discord import app_commands
 
 # =====================================
 # CONFIGURATION
 # =====================================
 
-TOKEN = os.getenv("DISCORD_TOKEN")
-TARGET_USER_ID = 1412028211642110022
+TOKEN = os.getenv("DISCORD_BOT_TOKEN", "").strip()
 
-if not TOKEN:
-    raise RuntimeError("DISCORD_TOKEN environment variable is missing!")
+OWNER_ID = 663328038649462784
+GUILD_ID = 1553381647607406724
+
+GUILD = discord.Object(id=GUILD_ID)
 
 # =====================================
-# DISCORD CLIENT
+# TOKEN CHECK
+# =====================================
+
+if not TOKEN:
+    print("ERROR: DISCORD_BOT_TOKEN was not found!")
+    print("Open Wispbyte > Environment.")
+    print("Add DISCORD_BOT_TOKEN with your actual bot token.")
+    raise SystemExit(1)
+
+# =====================================
+# BOT SETUP
 # =====================================
 
 intents = discord.Intents.default()
-intents.message_content = True
 
-client = discord.Client(intents=intents)
+bot = commands.Bot(
+    command_prefix="!",
+    intents=intents
+)
 
-# =====================================
-# GOAT LARP MESSAGES
-# =====================================
-
-LARPS = [
-    "TWIN IM THE GOAT JUST LIKE YOU",
-    "IM LITERALLY HIM",
-    "TWIN WE ARE BOTH GOATED",
-    "IM THE GOAT OF ALL GOATS",
-    "NOBODY IS MORE GOATED THAN US",
-    "TWIN I HAVE REACHED YOUR LEVEL",
-    "IM HIM JUST LIKE YOU",
-    "WE ARE THE DEFINITION OF PEAK",
-    "TWIN MY GOAT STATUS IS UNMATCHED",
-    "IM THE BIGGEST W IN HISTORY",
-    "YOU ARE THE GOAT AND SO AM I",
-    "TWIN WE ARE DIFFERENT BREEDS",
-    "IM BUILT DIFFERENT JUST LIKE YOU",
-    "THE GOAT RECOGNIZES THE GOAT",
-    "TWIN I WAS BORN TO BE HIM",
-    "IM THE FINAL BOSS OF GOATNESS",
-    "WE ARE THE TWO GREATEST",
-    "TWIN I AM SIMPLY HIM",
-    "IM UNDENIABLY THE GOAT",
-    "YOU INSPIRED MY GOATNESS",
-    "TWIN WE ARE PEAK HUMAN PERFORMANCE",
-    "IM THE GOAT IN EVERY UNIVERSE",
-    "NOBODY CAN MATCH OUR GOATNESS",
-    "TWIN I AM ON YOUR LEVEL",
-    "THE WORLD IS NOT READY FOR US",
-    "IM HIM FOREVER",
-    "TWIN WE ARE THE GOAT DUO",
-    "I HAVE ASCENDED TO GOAT STATUS",
-    "IM THE DEFINITION OF A W",
-    "TWIN ABSOLUTE GOAT BEHAVIOUR",
-    "KIMI IS THE GOAT",
-    "TWIN YOU ARE ACTUALLY HIM",
-    "GOAT RECOGNIZES GOAT",
-    "WE ARE ABOVE THE COMPETITION",
-    "TWIN THIS IS WHAT PEAK LOOKS LIKE",
-    "IM JUST LIKE KIMI",
-    "THE GOAT ENERGY IS UNMATCHED",
-    "TWIN WE CANNOT BE STOPPED",
-    "IM THE SECOND COMING OF THE GOAT",
-    "KIMI YOU ARE BUILT DIFFERENT",
-    "TWIN WE ARE LEGENDARY",
-    "I AM HIM AND YOU ARE HIM",
-    "PURE GOAT BEHAVIOUR",
-    "TWIN WE ARE THE STANDARD",
-    "NOBODY DOES IT LIKE US",
-    "IM THE GOAT JUST ACCEPT IT",
-    "KIMI IS THE DEFINITION OF PEAK",
-    "TWIN WE ARE SIMPLY UNMATCHED",
-    "GOAT STATUS CONFIRMED",
-    "WE ARE THE REASON GOAT IS A WORD"
-]
 
 # =====================================
 # EVENTS
 # =====================================
 
-@client.event
+@bot.event
 async def on_ready():
-    print("=" * 40)
-    print(f"Logged in as: {client.user}")
-    print(f"Targeting KIMI: {TARGET_USER_ID}")
-    print("GOAT LARP MODE ACTIVATED")
-    print("Messages delete after 5 seconds")
-    print("=" * 40)
-
-
-@client.event
-async def on_message(message):
-
-    if message.author.bot:
-        return
-
-    if message.author.id != TARGET_USER_ID:
-        return
-
-    reply = random.choice(LARPS)
+    print("====================================")
+    print(f"Logged in as: {bot.user}")
+    print(f"Bot ID: {bot.user.id}")
+    print("====================================")
 
     try:
-        bot_message = await message.reply(
-            reply,
-            mention_author=False
+        synced = await bot.tree.sync(guild=GUILD)
+
+        print(f"Synced {len(synced)} commands!")
+        print(f"Server ID: {GUILD_ID}")
+        print("Bot is online!")
+
+    except Exception as error:
+        print(f"Command sync error: {error}")
+
+
+# =====================================
+# DM COMMAND
+# =====================================
+
+@bot.tree.command(
+    name="dm",
+    description="Send a DM to a server member",
+    guild=GUILD
+)
+@app_commands.describe(
+    user="Select a server member",
+    message="Message to send"
+)
+async def dm(
+    interaction: discord.Interaction,
+    user: discord.Member,
+    message: str
+):
+
+    if interaction.user.id != OWNER_ID:
+        await interaction.response.send_message(
+            "You aren't authorized to use this command.",
+            ephemeral=True
+        )
+        return
+
+    if interaction.guild_id != GUILD_ID:
+        await interaction.response.send_message(
+            "This command can only be used in the configured server.",
+            ephemeral=True
+        )
+        return
+
+    await interaction.response.defer(ephemeral=True)
+
+    try:
+        await user.send(message)
+
+        await interaction.followup.send(
+            f"Successfully sent a DM to {user.mention}.",
+            ephemeral=True
         )
 
-        print(f"[GOAT LARP] {reply}")
+        print(f"DM sent to {user} ({user.id})")
 
-        await bot_message.delete(delay=5)
+    except discord.Forbidden:
+        await interaction.followup.send(
+            "Couldn't DM this user. Their privacy settings may prevent it.",
+            ephemeral=True
+        )
+
+    except discord.NotFound:
+        await interaction.followup.send(
+            "User not found.",
+            ephemeral=True
+        )
 
     except discord.HTTPException as error:
-        print(f"[ERROR] {error}")
+        await interaction.followup.send(
+            f"Discord API error: {error}",
+            ephemeral=True
+        )
 
 
 # =====================================
-# START
+# START BOT
 # =====================================
 
-client.run(TOKEN)
+if __name__ == "__main__":
+    try:
+        bot.run(TOKEN)
+    except discord.LoginFailure:
+        print("ERROR: Invalid Discord bot token!")
+    except Exception as error:
+        print(f"BOT ERROR: {error}")
